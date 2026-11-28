@@ -2,6 +2,14 @@
 
 A small installable web app (PWA) that shows my weekly schedule on my phone. It works offline, and ticks are saved on the device.
 
+## Features
+
+- **Today / Week** views with tickable tasks, a progress bar and a highlight on what's happening now
+- **Change the plan on the phone**: tap ⋯ on any item to edit its time, mark it cancelled (e.g. a lecture is off) or delete it (with Undo); **+ Add** puts extra things on any day
+- **Habit tracker** with daily ticks, streaks and a weekly grid
+- **Copy my changes for Claude** (Week tab) copies a summary of edits and habit stats for planning next week
+- Works offline; ticks, changes and habits are saved on the device (changes are per `weekId`, habits carry over)
+
 ## How it works
 
 | File | What it does |

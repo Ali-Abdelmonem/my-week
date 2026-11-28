@@ -1,5 +1,5 @@
 // Offline support. Bump VERSION when you change app files (not needed for schedule.json).
-const VERSION = "v1";
+const VERSION = "v2";
 const CACHE = `my-week-${VERSION}`;
 const APP_FILES = ["./", "index.html", "styles.css", "app.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
