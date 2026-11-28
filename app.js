@@ -152,6 +152,135 @@ function habitsViewHTML(today) {
     </form>`;
 }
 
+// ---------- stats + charts (hand-drawn SVG, no library so it works offline) ----------
+const CHART_ORDER = ["exam", "class", "project", "career", "rest"];
+const fmtH = (h) => (Math.round(h * 10) / 10).toString().replace(/\.0$/, "");
+function barUp(x, y, w, h, r = 4) { // rounded top, square at the baseline
+  if (h <= 0) return "";
+  r = Math.min(r, w / 2, h);
+  return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+}
+function barRight(x, y, w, h, r = 4) { // rounded right end, square at the left baseline
+  if (w <= 0) return "";
+  r = Math.min(r, h / 2, w);
+  return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x}Z`;
+}
+const dayShort = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short" });
+
+function statsHTML(today) {
+  // per-day task completion
+  const perDay = data.days.map((d) => {
+    const tasks = dayItems(d).filter((i) => !i.fixed && !i.cancelled);
+    return { date: d.date, total: tasks.length, done: tasks.filter((i) => ticks[i.key]).length };
+  });
+  const totDone = perDay.reduce((s, d) => s + d.done, 0), totAll = perDay.reduce((s, d) => s + d.total, 0);
+
+  // planned hours by type
+  const hours = {};
+  data.days.forEach((d) => dayItems(d).forEach((i) => {
+    if (i.cancelled || i.start == null || i.cat === "sleep") return;
+    hours[i.cat] = (hours[i.cat] || 0) + (i.end - i.start) / 60;
+  }));
+  const cats = CHART_ORDER.filter((c) => hours[c]).sort((a, b) => hours[b] - hours[a]);
+  const focus = (hours.project || 0) + (hours.exam || 0);
+
+  // habits
+  const dates = data.days.map((d) => d.date);
+  const habitRows = habits.map((h) => ({ name: h.name, n: dates.filter((d) => habitLog[d]?.[h.id]).length, streak: streak(h.id) }));
+  const best = habitRows.reduce((m, r) => (r.streak > m.streak ? r : m), { streak: 0, name: "" });
+
+  // Chart A: tasks done each day (vertical bars on a 100% track)
+  const A = { w: 340, h: 170, top: 22, bottom: 34, left: 6, right: 6 };
+  const plotH = A.h - A.top - A.bottom, slot = (A.w - A.left - A.right) / perDay.length, bw = Math.min(26, slot - 10);
+  const barsA = perDay.map((d, i) => {
+    const x = A.left + i * slot + (slot - bw) / 2;
+    const pct = d.total ? d.done / d.total : 0;
+    const bh = pct * plotH, y = A.top + plotH - bh;
+    const isToday = d.date === today, future = d.date > today;
+    return `<g class="hit" data-tip="${esc(`${dayShort(d.date)} ${new Date(d.date + "T12:00:00").getDate()}: ${d.done} of ${d.total} tasks done`)}">
+      <rect x="${x - 4}" y="${A.top - 18}" width="${bw + 8}" height="${plotH + 52}" fill="transparent"/>
+      <path d="${barUp(x, A.top, bw, plotH)}" class="track"/>
+      <path d="${barUp(x, y, bw, bh)}" fill="var(--ch-done)"/>
+      <text x="${x + bw / 2}" y="${A.top - 7}" text-anchor="middle" class="val${future ? " faint" : ""}">${d.done}/${d.total}</text>
+      <text x="${x + bw / 2}" y="${A.h - 16}" text-anchor="middle" class="axis${isToday ? " strong" : ""}">${dayShort(d.date).slice(0, 2)}</text>
+      <text x="${x + bw / 2}" y="${A.h - 3}" text-anchor="middle" class="axis small${isToday ? " strong" : ""}">${new Date(d.date + "T12:00:00").getDate()}</text>
+    </g>`;
+  }).join("");
+  const chartA = `<svg viewBox="0 0 ${A.w} ${A.h}" class="chart" role="img" aria-label="Tasks done each day">
+    <line x1="${A.left}" x2="${A.w - A.right}" y1="${A.top + plotH}" y2="${A.top + plotH}" class="base"/>${barsA}</svg>`;
+
+  // Chart B: where the week's time goes (horizontal bars, colored by type, direct-labeled)
+  const maxH = Math.max(...cats.map((c) => hours[c]), 1);
+  const rowH = 30, B = { w: 340, labelW: 74, valW: 46 };
+  const plotW = B.w - B.labelW - B.valW;
+  const barsB = cats.map((c, i) => {
+    const y = i * rowH + 6, w = (hours[c] / maxH) * plotW;
+    return `<g class="hit" data-tip="${esc(`${CATS[c]}: ${fmtH(hours[c])} hours planned`)}">
+      <rect x="0" y="${y - 4}" width="${B.w}" height="${rowH}" fill="transparent"/>
+      <text x="0" y="${y + 14}" class="lbl">${CATS[c]}</text>
+      <path d="${barRight(B.labelW, y, w, 18)}" fill="var(--ch-${c})"/>
+      <text x="${B.labelW + w + 6}" y="${y + 14}" class="val">${fmtH(hours[c])} h</text>
+    </g>`;
+  }).join("");
+  const chartB = cats.length ? `<svg viewBox="0 0 ${B.w} ${cats.length * rowH + 4}" class="chart" role="img" aria-label="Planned hours by type">
+    <line x1="${B.labelW}" x2="${B.labelW}" y1="0" y2="${cats.length * rowH}" class="base"/>${barsB}</svg>` : `<p class="hint">No timed items this week.</p>`;
+
+  // Chart C: habits this week (horizontal bars on an 8-day track)
+  const C = { w: 340, labelW: 150, valW: 40 }, cW = C.w - C.labelW - C.valW;
+  const barsC = habitRows.map((r, i) => {
+    const y = i * rowH + 6, w = (r.n / dates.length) * cW;
+    const name = r.name.length > 22 ? r.name.slice(0, 21) + "…" : r.name;
+    return `<g class="hit" data-tip="${esc(`${r.name}: ${r.n} of ${dates.length} days${r.streak ? ` · ${r.streak}-day streak` : ""}`)}">
+      <rect x="0" y="${y - 4}" width="${C.w}" height="${rowH}" fill="transparent"/>
+      <text x="0" y="${y + 14}" class="lbl">${esc(name)}</text>
+      <path d="${barRight(C.labelW, y, cW, 18)}" class="track"/>
+      <path d="${barRight(C.labelW, y, w, 18)}" fill="var(--ch-done)"/>
+      <text x="${C.w}" y="${y + 14}" text-anchor="end" class="val">${r.n}/${dates.length}</text>
+    </g>`;
+  }).join("");
+  const chartC = habits.length ? `<svg viewBox="0 0 ${C.w} ${habits.length * rowH + 4}" class="chart" role="img" aria-label="Habit days this week">${barsC}</svg>`
+    : `<p class="hint">Add habits in the Habits tab to see them here.</p>`;
+
+  const table = (head, rows) => `<details class="numbers"><summary>See the numbers</summary><div class="table-wrap"><table>
+    <thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${esc(String(c))}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>`;
+
+  return `
+    <div class="tiles">
+      <div class="tile"><span class="eyebrow">Tasks done</span><b>${totAll ? Math.round((totDone / totAll) * 100) : 0}%</b><span>${totDone} of ${totAll} this week</span></div>
+      <div class="tile"><span class="eyebrow">Best streak</span><b>${best.streak} day${best.streak === 1 ? "" : "s"}</b><span>${best.streak ? esc(best.name) : "Tick a habit to start one"}</span></div>
+      <div class="tile"><span class="eyebrow">Focus time</span><b>${fmtH(focus)} h</b><span>planned for projects + exam</span></div>
+    </div>
+    <section class="panel"><h3>Tasks done each day</h3><p class="hint">Done out of planned. Classes don't count.</p>${chartA}
+      ${table(["Day", "Done", "Planned"], perDay.map((d) => [`${dayShort(d.date)} ${new Date(d.date + "T12:00:00").getDate()}`, d.done, d.total]))}</section>
+    <section class="panel"><h3>Where your week's time goes</h3><p class="hint">Planned hours by type, after your changes.</p>${chartB}
+      ${table(["Type", "Hours"], cats.map((c) => [CATS[c], fmtH(hours[c])]))}</section>
+    <section class="panel"><h3>Habits this week</h3><p class="hint">Days ticked out of ${dates.length}.</p>${chartC}
+      ${table(["Habit", "Days", "Streak"], habitRows.map((r) => [r.name, `${r.n}/${dates.length}`, r.streak]))}</section>`;
+}
+
+// tooltip for chart marks (hover on desktop, tap on phone)
+const tip = document.createElement("div");
+tip.id = "chart-tip"; tip.hidden = true; document.body.appendChild(tip);
+function showTip(g, x, y) {
+  tip.textContent = g.dataset.tip; tip.hidden = false;
+  const r = tip.getBoundingClientRect();
+  tip.style.left = Math.max(8, Math.min(innerWidth - r.width - 8, x - r.width / 2)) + "px";
+  tip.style.top = Math.max(8, y - r.height - 14) + "px";
+  document.querySelectorAll(".hit.active").forEach((n) => n.classList.remove("active"));
+  g.classList.add("active");
+}
+function hideTip() { tip.hidden = true; document.querySelectorAll(".hit.active").forEach((n) => n.classList.remove("active")); }
+document.addEventListener("pointermove", (e) => {
+  if (e.pointerType !== "mouse") return;
+  const g = e.target.closest?.(".hit"); g ? showTip(g, e.clientX, e.clientY) : hideTip();
+});
+document.addEventListener("pointerdown", (e) => {
+  if (e.pointerType === "mouse") return;
+  const g = e.target.closest?.(".hit"); g ? showTip(g, e.clientX, e.clientY) : hideTip();
+});
+addEventListener("scroll", hideTip, { passive: true });
+
 function render() {
   const today = scheduleToday();
   $("label").textContent = data.label || "";
@@ -178,6 +307,7 @@ function render() {
   }
   $("view-today").innerHTML = todayHTML;
   $("view-habits").innerHTML = habitsViewHTML(today);
+  $("view-stats").innerHTML = statsHTML(today);
   $("view-road").innerHTML = (data.roadmap || []).map((s) => `
     <div class="step"><span class="n">${esc(s.when)}</span><h3>${esc(s.title)}</h3>
     <ul>${(s.items || []).map((i) => `<li>${esc(i)}</li>`).join("")}</ul></div>`).join("");
@@ -271,6 +401,7 @@ document.addEventListener("change", (e) => {
   if (!key) return;
   if (e.target.checked) ticks[key] = true; else delete ticks[key];
   saveTicks();
+  $("view-stats").innerHTML = statsHTML(scheduleToday());
   document.querySelectorAll(`[data-tick="${CSS.escape(key)}"]`).forEach((cb) => {
     cb.checked = e.target.checked;
     cb.closest(".blk").classList.toggle("done", e.target.checked);
@@ -369,12 +500,13 @@ document.addEventListener("submit", (e) => {
   }
 });
 
-const VIEWS = ["today", "week", "habits", "road"];
+const VIEWS = ["today", "week", "habits", "stats", "road"];
 function showView(view) {
   if (!VIEWS.includes(view)) view = "today";
   VIEWS.forEach((v) => { $(`view-${v}`).hidden = v !== view; $(`tab-${v}`).setAttribute("aria-selected", String(v === view)); });
   $("subtitle").hidden = view !== "week";
-  $("legend").hidden = view === "road" || view === "habits";
+  $("legend").hidden = view !== "today" && view !== "week";
+  hideTip();
   store("view", view);
   window.scrollTo({ top: 0 });
 }
