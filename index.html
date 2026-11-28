@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>My Week</title>
+  <meta name="description" content="My weekly schedule">
+  <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1218" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="My Week">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="appbar">
+    <div class="appbar-inner">
+      <div class="titles">
+        <span class="eyebrow" id="label">Loading…</span>
+        <h1 id="title">My Week</h1>
+      </div>
+      <div class="progress" aria-live="polite">
+        <span id="pct">0 / 0</span>
+        <div class="bar"><span id="barfill"></span></div>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-view="today" id="tab-today">Today</button>
+      <button role="tab" data-view="week" id="tab-week">Week</button>
+      <button role="tab" data-view="road" id="tab-road">Roadmap</button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <p class="sub" id="subtitle"></p>
+    <div class="legend" id="legend"></div>
+    <section id="view-today" class="view"></section>
+    <section id="view-week" class="view days" hidden></section>
+    <section id="view-road" class="view steps" hidden></section>
+    <p class="install" id="install-tip" hidden></p>
+    <p class="foot" id="foot"></p>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

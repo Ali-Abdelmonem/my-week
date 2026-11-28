@@ -1,0 +1,95 @@
+{
+  "weekId": "2026-w48",
+  "label": "Week 1 · Sat 28 Nov → Sat 5 Dec 2026",
+  "title": "Exam & Projects Week",
+  "subtitle": "School comes first: the Advanced Programming exam on Sunday, then the course projects in the order they're due. Career setup stays small.",
+  "days": [
+    {
+      "date": "2026-11-28", "theme": "Exam prep day", "wake": "12:00", "sleep": "1:00 AM",
+      "blocks": [
+        { "time": "12:00–12:30", "cat": "rest", "title": "Wake up and eat" },
+        { "time": "12:30–3:30", "cat": "exam", "title": "Study block 1", "detail": "Gather slides; rewrite lecture code from memory" },
+        { "time": "4:00–7:00", "cat": "exam", "title": "Study block 2", "detail": "Timed practice on a computer, no AI or Google" },
+        { "time": "8:00–10:30", "cat": "exam", "title": "Study block 3", "detail": "Weak spots + a one-page summary sheet" },
+        { "time": "10:30–11:00", "cat": "rest", "title": "Pack your bag", "detail": "Set the alarm for 9:30" }
+      ]
+    },
+    {
+      "date": "2026-11-29", "theme": "Exam day", "wake": "9:30", "sleep": "1:30 AM",
+      "blocks": [
+        { "time": "9:30–10:00", "cat": "exam", "title": "Read your summary sheet", "detail": "Eat, then leave" },
+        { "time": "10:30–4:10", "cat": "class", "title": "Classes + exam", "detail": "Theory of Computation · Adv. Programming · AI", "fixed": true },
+        { "time": "4:10–6:00", "cat": "rest", "title": "Rest properly" },
+        { "time": "6:00–7:30", "cat": "project", "title": "Plan all projects", "detail": "Requirements, deadlines, small tasks for each" },
+        { "time": "9:00–11:30", "cat": "project", "title": "Start Theory of Computation project" }
+      ]
+    },
+    {
+      "date": "2026-11-30", "theme": "Projects + career setup", "wake": "11:00", "sleep": "2:00 AM",
+      "blocks": [
+        { "time": "12:30–2:10", "cat": "class", "title": "Systems Programming section", "fixed": true },
+        { "time": "2:10–4:30", "cat": "project", "title": "Gap: finish ToC project", "detail": "Library, laptop" },
+        { "time": "4:30–6:10", "cat": "class", "title": "Cybersecurity section", "fixed": true },
+        { "time": "8:00–10:30", "cat": "project", "title": "Start Advanced Programming project" },
+        { "time": "10:30–11:00", "cat": "career", "title": "Finish GitHub + LinkedIn", "detail": "Basic profiles" }
+      ]
+    },
+    {
+      "date": "2026-12-01", "theme": "Deep-work day", "wake": "11:00", "sleep": "2:00 AM",
+      "blocks": [
+        { "time": "12:00–3:30", "cat": "project", "title": "Advanced Programming project", "detail": "Phone in another room" },
+        { "time": "4:30–8:10", "cat": "class", "title": "Mobile App lab · ToC lecture", "fixed": true },
+        { "time": "9:30–11:30", "cat": "project", "title": "Finish Advanced Programming" }
+      ]
+    },
+    {
+      "date": "2026-12-02", "theme": "Long day, keep it light", "wake": "10:00", "sleep": "1:30 AM",
+      "blocks": [
+        { "time": "10:00–11:30", "cat": "project", "title": "Start AI project" },
+        { "time": "12:30–2:10", "cat": "class", "title": "Software Engineering lecture", "fixed": true },
+        { "time": "2:10–4:30", "cat": "project", "title": "Gap: AI project" },
+        { "time": "4:30–8:10", "cat": "class", "title": "SE section · Cybersecurity lecture", "fixed": true },
+        { "time": "Night", "cat": "rest", "title": "Rest only", "detail": "You've earned it" }
+      ]
+    },
+    {
+      "date": "2026-12-03", "theme": "Finish AI", "wake": "10:00", "sleep": "2:00 AM",
+      "blocks": [
+        { "time": "10:00–11:30", "cat": "project", "title": "AI project" },
+        { "time": "12:30–6:10", "cat": "class", "title": "Adv. Programming · AI · Systems lectures", "fixed": true },
+        { "time": "8:00–11:00", "cat": "project", "title": "Finish AI project", "detail": "Test it end to end" }
+      ]
+    },
+    {
+      "date": "2026-12-04", "theme": "Systems + Cybersecurity", "wake": "12:00", "sleep": "2:00 AM",
+      "blocks": [
+        { "time": "1:00–4:00", "cat": "project", "title": "Systems Programming project" },
+        { "time": "5:00–7:30", "cat": "project", "title": "Cybersecurity project" },
+        { "time": "7:30–8:00", "cat": "career", "title": "Weekly review", "detail": "What's done, what's behind, what to fix" },
+        { "time": "Evening", "cat": "rest", "title": "Free" }
+      ]
+    },
+    {
+      "date": "2026-12-05", "theme": "Polish + buffer", "wake": "12:00", "sleep": "1:30 AM",
+      "blocks": [
+        { "time": "1:00–4:00", "cat": "project", "title": "Test ToC, Adv. Programming, AI", "detail": "Clean code, README, push to GitHub" },
+        { "time": "5:00–7:00", "cat": "project", "title": "Finish Systems + Cybersecurity" },
+        { "time": "Evening", "cat": "career", "title": "Plan Phase 1 with Claude", "detail": "Mobile App + SE projects go in next week's evenings" }
+      ]
+    }
+  ],
+  "roadmap": [
+    {
+      "when": "Phase 1 · weeks 2–4", "title": "Fundamentals + 3 demo sites",
+      "items": ["HTML, CSS, JavaScript, then Tailwind CSS", "Build sites for a clinic, a restaurant, a gym", "Mobile-friendly, WhatsApp button, Google Maps", "Deploy free on Vercel, code on GitHub"]
+    },
+    {
+      "when": "Phase 2 · weeks 4–8", "title": "React, Next.js, WordPress, first clients",
+      "items": ["Learn React, then Next.js; add WordPress for high-volume jobs", "Niche: websites with booking for Cairo clinics", "Find businesses on Google Maps with no website", "Create profiles on Mostaql and Khamsat"]
+    },
+    {
+      "when": "Phase 3 · month 3 onward", "title": "Full-stack + career",
+      "items": ["Node.js and a database: logins, bookings, dashboards", "Upwork and Gulf clients for better rates", "LinkedIn, GitHub portfolio, internship applications", "Later upgrade: Flutter mobile apps"]
+    }
+  ]
+}
